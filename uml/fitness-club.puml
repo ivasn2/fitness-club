@@ -1,0 +1,124 @@
+@startuml fitness-club
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam shadowing false
+title Fitness Club — модульная структура
+
+package member {
+  class Member
+}
+package membership {
+  interface Membership
+  class BasicMembership
+  class PremiumMembership
+  class VipMembership
+  BasicMembership ..|> Membership
+  PremiumMembership ..|> Membership
+  VipMembership ..|> Membership
+}
+package factory {
+  abstract class MembershipFactory {
+    + issueFor(member: Member): Membership
+    # createMembership(): Membership
+  }
+  class BasicMembershipFactory
+  class PremiumMembershipFactory
+  class VipMembershipFactory
+  BasicMembershipFactory --|> MembershipFactory
+  PremiumMembershipFactory --|> MembershipFactory
+  VipMembershipFactory --|> MembershipFactory
+  MembershipFactory ..> Membership
+}
+package decorator {
+  abstract class MembershipDecorator
+  class PersonalTrainerDecorator
+  class SaunaDecorator
+  class GroupClassesDecorator
+  MembershipDecorator ..|> Membership
+  MembershipDecorator o-- Membership : wrapped
+  PersonalTrainerDecorator --|> MembershipDecorator
+  SaunaDecorator --|> MembershipDecorator
+  GroupClassesDecorator --|> MembershipDecorator
+}
+package strategy {
+  interface PricingStrategy
+  class RegularPricing
+  class StudentPricing
+  class LoyaltyPricing
+  class PrepaidPricing
+  class PriceCalculator
+  RegularPricing ..|> PricingStrategy
+  StudentPricing ..|> PricingStrategy
+  LoyaltyPricing ..|> PricingStrategy
+  PrepaidPricing ..|> PricingStrategy
+  PriceCalculator o-- PricingStrategy
+}
+package notification {
+  interface Observer
+  interface Subject
+}
+package workout {
+  class WorkoutClass
+  WorkoutClass ..|> Subject
+  WorkoutClass o-- Observer
+}
+package booking {
+  class Booking
+  Booking --> Member
+  Booking --> WorkoutClass
+}
+package state {
+  interface BookingState
+  class PendingState
+  class ConfirmedState
+  class CancelledState
+  class AttendedState
+  PendingState ..|> BookingState
+  ConfirmedState ..|> BookingState
+  CancelledState ..|> BookingState
+  AttendedState ..|> BookingState
+  Booking o-- BookingState
+}
+package repository {
+  class MemberRepository
+  class WorkoutClassRepository
+  class BookingRepository
+}
+package service {
+  class MemberService
+  class MembershipService
+  class PricingService
+  class WorkoutService
+  class BookingService
+}
+package web {
+  class FitnessController
+  class Dto
+}
+package demo {
+  class DemoRunner
+}
+
+Member ..|> Observer
+Member --> Membership
+MembershipService ..> MembershipFactory
+MembershipService ..> MembershipDecorator
+PricingService ..> PriceCalculator
+WorkoutService ..> WorkoutClassRepository
+BookingService ..> BookingRepository
+BookingService ..> MemberService
+BookingService ..> WorkoutService
+MemberService ..> MemberRepository
+FitnessController --> MemberService
+FitnessController --> MembershipService
+FitnessController --> PricingService
+FitnessController --> WorkoutService
+FitnessController --> BookingService
+DemoRunner --> service
+
+note right of MembershipFactory : Factory Method
+note right of MembershipDecorator : Decorator
+note right of PriceCalculator : Strategy
+note right of WorkoutClass : Observer / Subject
+note right of Booking : State / Context
+@enduml

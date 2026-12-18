@@ -1,0 +1,1760 @@
+This file is a merged representation of the entire codebase, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of the entire repository's contents.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+src/
+  main/
+    java/
+      com/
+        example/
+          fitness/
+            booking/
+              Booking.java
+            config/
+              IdGenerator.java
+            decorator/
+              GroupClassesDecorator.java
+              MembershipDecorator.java
+              PersonalTrainerDecorator.java
+              SaunaDecorator.java
+            demo/
+              DemoRunner.java
+            factory/
+              BasicMembershipFactory.java
+              MembershipFactory.java
+              PremiumMembershipFactory.java
+              VipMembershipFactory.java
+            member/
+              Member.java
+            membership/
+              BasicMembership.java
+              Membership.java
+              PremiumMembership.java
+              VipMembership.java
+            notification/
+              Observer.java
+              Subject.java
+            repository/
+              BookingRepository.java
+              MemberRepository.java
+              WorkoutClassRepository.java
+            service/
+              BookingService.java
+              MemberService.java
+              MembershipService.java
+              PricingService.java
+              WorkoutService.java
+            state/
+              AttendedState.java
+              BookingState.java
+              CancelledState.java
+              ConfirmedState.java
+              PendingState.java
+            strategy/
+              LoyaltyPricing.java
+              PrepaidPricing.java
+              PriceCalculator.java
+              PricingStrategy.java
+              RegularPricing.java
+              StudentPricing.java
+            web/
+              Dto.java
+              FitnessController.java
+            workout/
+              WorkoutClass.java
+            FitnessClubApplication.java
+    resources/
+      application.properties
+  test/
+    java/
+      com/
+        example/
+          fitness/
+            DecoratorPatternTest.java
+            FactoryMethodPatternTest.java
+            FitnessClubApplicationTests.java
+            ObserverPatternTest.java
+            ServiceLayerTest.java
+            StatePatternTest.java
+            StrategyPatternTest.java
+uml/
+  fitness-club.puml
+.gitignore
+pom.xml
+README.md
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path="src/main/java/com/example/fitness/booking/Booking.java">
+package com.example.fitness.booking;
+
+import com.example.fitness.member.Member;
+import com.example.fitness.state.BookingState;
+import com.example.fitness.state.PendingState;
+import com.example.fitness.workout.WorkoutClass;
+
+/** Контекст State: делегирует операции текущему состоянию брони. */
+public class Booking {
+    private final int id;
+    private final Member member;
+    private final WorkoutClass workoutClass;
+    private BookingState state = new PendingState();
+
+    public Booking(int id, Member member, WorkoutClass workoutClass) {
+        this.id = id;
+        this.member = member;
+        this.workoutClass = workoutClass;
+    }
+
+    public void confirm() { state.confirm(this); }
+    public void cancel() { state.cancel(this); }
+    public void attend() { state.attend(this); }
+
+    public void setState(BookingState state) { this.state = state; }
+    public BookingState getState() { return state; }
+    public int getId() { return id; }
+    public Member getMember() { return member; }
+    public WorkoutClass getWorkoutClass() { return workoutClass; }
+}
+</file>
+
+<file path="src/main/java/com/example/fitness/config/IdGenerator.java">
+package com.example.fitness.config;
+
+import org.springframework.stereotype.Component;
+
+import java.util.concurrent.atomic.AtomicInteger;
+
+/** Общая последовательность идентификаторов для объектов приложения. */
+@Component
+public class IdGenerator {
+    private final AtomicInteger sequence = new AtomicInteger(1);
+
+    public int nextId() {
+        return sequence.getAndIncrement();
+    }
+}
+</file>
+
+<file path="src/main/java/com/example/fitness/decorator/GroupClassesDecorator.java">
+package com.example.fitness.decorator;
+
+import com.example.fitness.membership.Membership;
+
+public class GroupClassesDecorator extends MembershipDecorator {
+    public GroupClassesDecorator(Membership wrapped) { super(wrapped); }
+    @Override public double getMonthlyPrice() { return wrapped.getMonthlyPrice() + 20.0; }
+    @Override public String getDescription() { return wrapped.getDescription() + ", + групповые занятия"; }
+}
+</file>
+
+<file path="src/main/java/com/example/fitness/decorator/MembershipDecorator.java">
+package com.example.fitness.decorator;
+
+import com.example.fitness.membership.Membership;
+
+/** Базовый декоратор абонемента. */
+public abstract class MembershipDecorator implements Membership {
+    protected final Membership wrapped;
+
+    protected MembershipDecorator(Membership wrapped) {
+        this.wrapped = wrapped;
+    }
+
+    @Override public double getMonthlyPrice() { return wrapped.getMonthlyPrice(); }
+    @Override public String getDescription() { return wrapped.getDescription(); }
+}
+</file>
+
+<file path="src/main/java/com/example/fitness/decorator/PersonalTrainerDecorator.java">
+package com.example.fitness.decorator;
+
+import com.example.fitness.membership.Membership;
+
+public class PersonalTrainerDecorator extends MembershipDecorator {
+    public PersonalTrainerDecorator(Membership wrapped) { super(wrapped); }
+    @Override public double getMonthlyPrice() { return wrapped.getMonthlyPrice() + 40.0; }
+    @Override public String getDescription() { return wrapped.getDescription() + ", + персональный тренер"; }
+}
+</file>
+
+<file path="src/main/java/com/example/fitness/decorator/SaunaDecorator.java">
+package com.example.fitness.decorator;
+
+import com.example.fitness.membership.Membership;
+
+public class SaunaDecorator extends MembershipDecorator {
+    public SaunaDecorator(Membership wrapped) { super(wrapped); }
+    @Override public double getMonthlyPrice() { return wrapped.getMonthlyPrice() + 15.0; }
+    @Override public String getDescription() { return wrapped.getDescription() + ", + сауна"; }
+}
+</file>
+
+<file path="src/main/java/com/example/fitness/demo/DemoRunner.java">
+package com.example.fitness.demo;
+
+import com.example.fitness.booking.Booking;
+import com.example.fitness.member.Member;
+import com.example.fitness.membership.Membership;
+import com.example.fitness.service.BookingService;
+import com.example.fitness.service.MemberService;
+import com.example.fitness.service.MembershipService;
+import com.example.fitness.service.PricingService;
+import com.example.fitness.service.WorkoutService;
+import com.example.fitness.workout.WorkoutClass;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.stereotype.Component;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+/** Демонстрация пяти паттернов при запуске приложения. */
+@Component
+public class DemoRunner implements CommandLineRunner {
+    private final MemberService members;
+    private final MembershipService memberships;
+    private final PricingService pricing;
+    private final WorkoutService workouts;
+    private final BookingService bookings;
+
+    public DemoRunner(MemberService members, MembershipService memberships, PricingService pricing,
+                      WorkoutService workouts, BookingService bookings) {
+        this.members = members;
+        this.memberships = memberships;
+        this.pricing = pricing;
+        this.workouts = workouts;
+        this.bookings = bookings;
+    }
+
+    @Override
+    public void run(String... args) {
+        System.out.println("===== DEMO: фитнес-клуб =====");
+
+        Member anna = members.addMember("Анна", "anna@mail.com", 24, true);
+        Member oleg = members.addMember("Олег", "oleg@mail.com", 3, false);
+
+        System.out.println("\n--- 1. Factory Method: выдача абонементов ---");
+        Membership annaMembership = memberships.issueMembership(anna.getId(), "PREMIUM", List.of());
+        System.out.println("Анна: " + annaMembership.getDescription() + " = " + annaMembership.getMonthlyPrice() + "/мес");
+
+        System.out.println("\n--- 2. Decorator: дополнительные услуги ---");
+        Membership olegMembership = memberships.issueMembership(oleg.getId(), "BASIC", List.of("TRAINER", "SAUNA"));
+        System.out.println("Олег: " + olegMembership.getDescription() + " = " + olegMembership.getMonthlyPrice() + "/мес");
+
+        System.out.println("\n--- 3. Strategy: расчёт стоимости ---");
+        for (String strategy : List.of("REGULAR", "STUDENT", "LOYALTY", "PREPAID")) {
+            System.out.printf("Анна, 12 мес, %-8s -> %.2f%n", strategy,
+                    pricing.calculatePrice(anna.getId(), 12, strategy));
+        }
+
+        System.out.println("\n--- 4. State: жизненный цикл брони ---");
+        WorkoutClass yoga = workouts.addClass("Йога", "Мария", LocalDateTime.now().plusDays(1), 10);
+        Booking booking = bookings.book(anna.getId(), yoga.getId());
+        System.out.println("Создана: " + booking.getState().getName());
+        booking.confirm();
+        System.out.println("После confirm(): " + booking.getState().getName());
+        try {
+            booking.confirm();
+        } catch (IllegalStateException exception) {
+            System.out.println("Повторное confirm() запрещено: " + exception.getMessage());
+        }
+        booking.attend();
+        System.out.println("После attend(): " + booking.getState().getName());
+
+        System.out.println("\n--- 5. Observer: уведомления об изменении занятия ---");
+        bookings.book(oleg.getId(), yoga.getId());
+        workouts.rescheduleClass(yoga.getId(), LocalDateTime.now().plusDays(2));
+        workouts.cancelClass(yoga.getId());
+        System.out.println("Входящие Олега: " + oleg.getInbox());
+        System.out.println("\n===== DEMO завершено =====");
+    }
+}
+</file>
+
+<file path="src/main/java/com/example/fitness/factory/BasicMembershipFactory.java">
+package com.example.fitness.factory;
+
+import com.example.fitness.membership.BasicMembership;
+import com.example.fitness.membership.Membership;
+import org.springframework.stereotype.Component;
+
+@Component
+public class BasicMembershipFactory extends MembershipFactory {
+    @Override protected Membership createMembership() { return new BasicMembership(); }
+    @Override public String getType() { return "BASIC"; }
+}
+</file>
+
+<file path="src/main/java/com/example/fitness/factory/MembershipFactory.java">
+package com.example.fitness.factory;
+
+import com.example.fitness.member.Member;
+import com.example.fitness.membership.Membership;
+
+/** Factory Method: подклассы определяют создаваемый тип абонемента. */
+public abstract class MembershipFactory {
+    protected abstract Membership createMembership();
+    public abstract String getType();
+
+    public Membership issueFor(Member member) {
+        Membership membership = createMembership();
+        member.setMembership(membership);
+        return membership;
+    }
+}
+</file>
+
+<file path="src/main/java/com/example/fitness/factory/PremiumMembershipFactory.java">
+package com.example.fitness.factory;
+
+import com.example.fitness.membership.Membership;
+import com.example.fitness.membership.PremiumMembership;
+import org.springframework.stereotype.Component;
+
+@Component
+public class PremiumMembershipFactory extends MembershipFactory {
+    @Override protected Membership createMembership() { return new PremiumMembership(); }
+    @Override public String getType() { return "PREMIUM"; }
+}
+</file>
+
+<file path="src/main/java/com/example/fitness/factory/VipMembershipFactory.java">
+package com.example.fitness.factory;
+
+import com.example.fitness.membership.Membership;
+import com.example.fitness.membership.VipMembership;
+import org.springframework.stereotype.Component;
+
+@Component
+public class VipMembershipFactory extends MembershipFactory {
+    @Override protected Membership createMembership() { return new VipMembership(); }
+    @Override public String getType() { return "VIP"; }
+}
+</file>
+
+<file path="src/main/java/com/example/fitness/member/Member.java">
+package com.example.fitness.member;
+
+import com.example.fitness.membership.Membership;
+import com.example.fitness.notification.Observer;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+/** Участник клуба и конкретный Observer: сохраняет уведомления во входящих. */
+public class Member implements Observer {
+    private final int id;
+    private final String name;
+    private final String email;
+    private final int monthsInClub;
+    private final boolean student;
+    private Membership membership;
+    private final List<String> inbox = new ArrayList<>();
+
+    public Member(int id, String name, String email, int monthsInClub, boolean student) {
+        this.id = id;
+        this.name = name;
+        this.email = email;
+        this.monthsInClub = monthsInClub;
+        this.student = student;
+    }
+
+    @Override
+    public void update(String message) {
+        inbox.add(message);
+    }
+
+    public List<String> getInbox() { return Collections.unmodifiableList(inbox); }
+    public int getId() { return id; }
+    public String getName() { return name; }
+    public String getEmail() { return email; }
+    public int getMonthsInClub() { return monthsInClub; }
+    public boolean isStudent() { return student; }
+    public Membership getMembership() { return membership; }
+    public void setMembership(Membership membership) { this.membership = membership; }
+}
+</file>
+
+<file path="src/main/java/com/example/fitness/membership/BasicMembership.java">
+package com.example.fitness.membership;
+
+public class BasicMembership implements Membership {
+    @Override public double getMonthlyPrice() { return 29.0; }
+    @Override public String getDescription() { return "Basic (тренажёрный зал, будни до 17:00)"; }
+}
+</file>
+
+<file path="src/main/java/com/example/fitness/membership/Membership.java">
+package com.example.fitness.membership;
+
+/** Общий интерфейс базовых абонементов и их декораторов. */
+public interface Membership {
+    double getMonthlyPrice();
+    String getDescription();
+}
+</file>
+
+<file path="src/main/java/com/example/fitness/membership/PremiumMembership.java">
+package com.example.fitness.membership;
+
+public class PremiumMembership implements Membership {
+    @Override public double getMonthlyPrice() { return 49.0; }
+    @Override public String getDescription() { return "Premium (зал без ограничений по времени)"; }
+}
+</file>
+
+<file path="src/main/java/com/example/fitness/membership/VipMembership.java">
+package com.example.fitness.membership;
+
+public class VipMembership implements Membership {
+    @Override public double getMonthlyPrice() { return 89.0; }
+    @Override public String getDescription() { return "VIP (зал, бассейн, личный шкафчик)"; }
+}
+</file>
+
+<file path="src/main/java/com/example/fitness/notification/Observer.java">
+package com.example.fitness.notification;
+
+/** Получатель уведомлений. */
+public interface Observer {
+    void update(String message);
+}
+</file>
+
+<file path="src/main/java/com/example/fitness/notification/Subject.java">
+package com.example.fitness.notification;
+
+/** Издатель уведомлений. */
+public interface Subject {
+    void attach(Observer observer);
+    void detach(Observer observer);
+    void notifyObservers(String message);
+}
+</file>
+
+<file path="src/main/java/com/example/fitness/repository/BookingRepository.java">
+package com.example.fitness.repository;
+
+import com.example.fitness.booking.Booking;
+import org.springframework.stereotype.Repository;
+
+import java.util.Collection;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
+
+@Repository
+public class BookingRepository {
+    private final ConcurrentMap<Integer, Booking> bookings = new ConcurrentHashMap<>();
+
+    public void save(Booking booking) { bookings.put(booking.getId(), booking); }
+    public Optional<Booking> findById(int id) { return Optional.ofNullable(bookings.get(id)); }
+    public Collection<Booking> findAll() { return bookings.values(); }
+}
+</file>
+
+<file path="src/main/java/com/example/fitness/repository/MemberRepository.java">
+package com.example.fitness.repository;
+
+import com.example.fitness.member.Member;
+import org.springframework.stereotype.Repository;
+
+import java.util.Collection;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
+
+/** In-memory repository участников. Хранилище не содержит прикладных сценариев. */
+@Repository
+public class MemberRepository {
+    private final ConcurrentMap<Integer, Member> members = new ConcurrentHashMap<>();
+
+    public void save(Member member) { members.put(member.getId(), member); }
+    public Optional<Member> findById(int id) { return Optional.ofNullable(members.get(id)); }
+    public Collection<Member> findAll() { return members.values(); }
+}
+</file>
+
+<file path="src/main/java/com/example/fitness/repository/WorkoutClassRepository.java">
+package com.example.fitness.repository;
+
+import com.example.fitness.workout.WorkoutClass;
+import org.springframework.stereotype.Repository;
+
+import java.util.Collection;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
+
+@Repository
+public class WorkoutClassRepository {
+    private final ConcurrentMap<Integer, WorkoutClass> classes = new ConcurrentHashMap<>();
+
+    public void save(WorkoutClass workoutClass) { classes.put(workoutClass.getId(), workoutClass); }
+    public Optional<WorkoutClass> findById(int id) { return Optional.ofNullable(classes.get(id)); }
+    public Collection<WorkoutClass> findAll() { return classes.values(); }
+}
+</file>
+
+<file path="src/main/java/com/example/fitness/service/BookingService.java">
+package com.example.fitness.service;
+
+import com.example.fitness.booking.Booking;
+import com.example.fitness.config.IdGenerator;
+import com.example.fitness.member.Member;
+import com.example.fitness.repository.BookingRepository;
+import com.example.fitness.workout.WorkoutClass;
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.NoSuchElementException;
+
+/** Сценарии записи на занятия и проверки доступности мест. */
+@Service
+public class BookingService {
+    private final MemberService members;
+    private final WorkoutService workouts;
+    private final BookingRepository repository;
+    private final IdGenerator ids;
+
+    public BookingService(MemberService members, WorkoutService workouts,
+                          BookingRepository repository, IdGenerator ids) {
+        this.members = members;
+        this.workouts = workouts;
+        this.repository = repository;
+        this.ids = ids;
+    }
+
+    public Booking book(int memberId, int classId) {
+        Member member = members.getMember(memberId);
+        WorkoutClass workoutClass = workouts.getClass(classId);
+        if (workoutClass.isCancelled()) throw new IllegalStateException("Занятие отменено");
+
+        long active = repository.findAll().stream()
+                .filter(booking -> booking.getWorkoutClass().getId() == classId)
+                .filter(booking -> !"CANCELLED".equals(booking.getState().getName()))
+                .count();
+        if (active >= workoutClass.getCapacity()) throw new IllegalStateException("Мест нет");
+
+        Booking booking = new Booking(ids.nextId(), member, workoutClass);
+        repository.save(booking);
+        workoutClass.attach(member);
+        return booking;
+    }
+
+    public Booking getBooking(int id) {
+        return repository.findById(id).orElseThrow(() -> new NoSuchElementException("Бронь не найдена: " + id));
+    }
+
+    public List<Booking> getBookings() { return new ArrayList<>(repository.findAll()); }
+}
+</file>
+
+<file path="src/main/java/com/example/fitness/service/MemberService.java">
+package com.example.fitness.service;
+
+import com.example.fitness.config.IdGenerator;
+import com.example.fitness.member.Member;
+import com.example.fitness.repository.MemberRepository;
+import org.springframework.stereotype.Service;
+
+import java.util.Collection;
+import java.util.NoSuchElementException;
+
+/** Сценарии создания и получения участников. */
+@Service
+public class MemberService {
+    private final MemberRepository repository;
+    private final IdGenerator ids;
+
+    public MemberService(MemberRepository repository, IdGenerator ids) {
+        this.repository = repository;
+        this.ids = ids;
+    }
+
+    public Member addMember(String name, String email, int monthsInClub, boolean student) {
+        Member member = new Member(ids.nextId(), name, email, monthsInClub, student);
+        repository.save(member);
+        return member;
+    }
+
+    public Member getMember(int id) {
+        return repository.findById(id).orElseThrow(() -> new NoSuchElementException("Участник не найден: " + id));
+    }
+
+    public Collection<Member> getMembers() { return repository.findAll(); }
+}
+</file>
+
+<file path="src/main/java/com/example/fitness/service/MembershipService.java">
+package com.example.fitness.service;
+
+import com.example.fitness.decorator.GroupClassesDecorator;
+import com.example.fitness.decorator.PersonalTrainerDecorator;
+import com.example.fitness.decorator.SaunaDecorator;
+import com.example.fitness.factory.MembershipFactory;
+import com.example.fitness.member.Member;
+import com.example.fitness.membership.Membership;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+/** Сценарий выдачи абонемента: Factory Method создаёт основу, Decorator добавляет услуги. */
+@Service
+public class MembershipService {
+    private final MemberService members;
+    private final Map<String, MembershipFactory> factories;
+
+    public MembershipService(MemberService members, List<MembershipFactory> factories) {
+        this.members = members;
+        this.factories = factories.stream().collect(Collectors.toUnmodifiableMap(
+                factory -> factory.getType().toUpperCase(), Function.identity()));
+    }
+
+    public Membership issueMembership(int memberId, String type, List<String> extras) {
+        MembershipFactory factory = factories.get(type.toUpperCase());
+        if (factory == null) throw new IllegalArgumentException("Неизвестный тип абонемента: " + type);
+
+        Member member = members.getMember(memberId);
+        Membership membership = factory.issueFor(member);
+        for (String extra : extras == null ? List.<String>of() : extras) {
+            membership = switch (extra.toUpperCase()) {
+                case "TRAINER" -> new PersonalTrainerDecorator(membership);
+                case "SAUNA" -> new SaunaDecorator(membership);
+                case "GROUP" -> new GroupClassesDecorator(membership);
+                default -> throw new IllegalArgumentException("Неизвестная услуга: " + extra);
+            };
+        }
+        member.setMembership(membership);
+        return membership;
+    }
+}
+</file>
+
+<file path="src/main/java/com/example/fitness/service/PricingService.java">
+package com.example.fitness.service;
+
+import com.example.fitness.member.Member;
+import com.example.fitness.strategy.PriceCalculator;
+import com.example.fitness.strategy.PricingStrategy;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+/** Подбирает Strategy по коду и запускает расчёт стоимости. */
+@Service
+public class PricingService {
+    private final MemberService members;
+    private final Map<String, PricingStrategy> strategies;
+
+    public PricingService(MemberService members, List<PricingStrategy> strategies) {
+        this.members = members;
+        this.strategies = strategies.stream().collect(Collectors.toUnmodifiableMap(
+                strategy -> strategy.getCode().toUpperCase(), Function.identity()));
+    }
+
+    public double calculatePrice(int memberId, int months, String strategyName) {
+        Member member = members.getMember(memberId);
+        if (member.getMembership() == null) throw new IllegalStateException("У участника нет абонемента");
+        PricingStrategy strategy = strategies.get(strategyName.toUpperCase());
+        if (strategy == null) throw new IllegalArgumentException("Неизвестная стратегия: " + strategyName);
+        return new PriceCalculator(strategy).calculateTotal(member.getMembership(), months, member);
+    }
+}
+</file>
+
+<file path="src/main/java/com/example/fitness/service/WorkoutService.java">
+package com.example.fitness.service;
+
+import com.example.fitness.config.IdGenerator;
+import com.example.fitness.repository.WorkoutClassRepository;
+import com.example.fitness.workout.WorkoutClass;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.NoSuchElementException;
+
+/** Сценарии управления групповыми занятиями. */
+@Service
+public class WorkoutService {
+    private final WorkoutClassRepository repository;
+    private final IdGenerator ids;
+
+    public WorkoutService(WorkoutClassRepository repository, IdGenerator ids) {
+        this.repository = repository;
+        this.ids = ids;
+    }
+
+    public WorkoutClass addClass(String title, String trainer, LocalDateTime start, int capacity) {
+        WorkoutClass workoutClass = new WorkoutClass(ids.nextId(), title, trainer, start, capacity);
+        repository.save(workoutClass);
+        return workoutClass;
+    }
+
+    public WorkoutClass getClass(int id) {
+        return repository.findById(id).orElseThrow(() -> new NoSuchElementException("Занятие не найдено: " + id));
+    }
+
+    public Collection<WorkoutClass> getClasses() { return repository.findAll(); }
+    public void rescheduleClass(int classId, LocalDateTime newStart) { getClass(classId).reschedule(newStart); }
+    public void cancelClass(int classId) { getClass(classId).cancel(); }
+}
+</file>
+
+<file path="src/main/java/com/example/fitness/state/AttendedState.java">
+package com.example.fitness.state;
+
+import com.example.fitness.booking.Booking;
+
+public class AttendedState implements BookingState {
+    @Override public void confirm(Booking booking) { throw new IllegalStateException("Занятие уже посещено"); }
+    @Override public void cancel(Booking booking) { throw new IllegalStateException("Занятие уже посещено"); }
+    @Override public void attend(Booking booking) { throw new IllegalStateException("Посещение уже отмечено"); }
+    @Override public String getName() { return "ATTENDED"; }
+}
+</file>
+
+<file path="src/main/java/com/example/fitness/state/BookingState.java">
+package com.example.fitness.state;
+
+import com.example.fitness.booking.Booking;
+
+/** Интерфейс состояний жизненного цикла брони. */
+public interface BookingState {
+    void confirm(Booking booking);
+    void cancel(Booking booking);
+    void attend(Booking booking);
+    String getName();
+}
+</file>
+
+<file path="src/main/java/com/example/fitness/state/CancelledState.java">
+package com.example.fitness.state;
+
+import com.example.fitness.booking.Booking;
+
+public class CancelledState implements BookingState {
+    @Override public void confirm(Booking booking) { throw new IllegalStateException("Бронь отменена"); }
+    @Override public void cancel(Booking booking) { throw new IllegalStateException("Бронь уже отменена"); }
+    @Override public void attend(Booking booking) { throw new IllegalStateException("Бронь отменена"); }
+    @Override public String getName() { return "CANCELLED"; }
+}
+</file>
+
+<file path="src/main/java/com/example/fitness/state/ConfirmedState.java">
+package com.example.fitness.state;
+
+import com.example.fitness.booking.Booking;
+
+public class ConfirmedState implements BookingState {
+    @Override public void confirm(Booking booking) { throw new IllegalStateException("Бронь уже подтверждена"); }
+    @Override
+    public void cancel(Booking booking) {
+        booking.setState(new CancelledState());
+        booking.getMember().update("Бронь на «" + booking.getWorkoutClass().getTitle() + "» отменена");
+    }
+    @Override public void attend(Booking booking) { booking.setState(new AttendedState()); }
+    @Override public String getName() { return "CONFIRMED"; }
+}
+</file>
+
+<file path="src/main/java/com/example/fitness/state/PendingState.java">
+package com.example.fitness.state;
+
+import com.example.fitness.booking.Booking;
+
+public class PendingState implements BookingState {
+    @Override
+    public void confirm(Booking booking) {
+        booking.setState(new ConfirmedState());
+        booking.getMember().update("Бронь на «" + booking.getWorkoutClass().getTitle() + "» подтверждена");
+    }
+    @Override public void cancel(Booking booking) { booking.setState(new CancelledState()); }
+    @Override public void attend(Booking booking) {
+        throw new IllegalStateException("Нельзя отметить посещение: бронь не подтверждена");
+    }
+    @Override public String getName() { return "PENDING"; }
+}
+</file>
+
+<file path="src/main/java/com/example/fitness/strategy/LoyaltyPricing.java">
+package com.example.fitness.strategy;
+
+import com.example.fitness.member.Member;
+import org.springframework.stereotype.Component;
+
+/** Скидка за лояльность: 1% за каждые 3 месяца в клубе, максимум 15%. */
+@Component
+public class LoyaltyPricing implements PricingStrategy {
+    @Override
+    public double apply(double total, int months, Member member) {
+        double percent = Math.min(15, member.getMonthsInClub() / 3);
+        return total * (1 - percent / 100.0);
+    }
+    @Override public String getCode() { return "LOYALTY"; }
+    @Override public String getName() { return "Скидка за стаж (до 15%)"; }
+}
+</file>
+
+<file path="src/main/java/com/example/fitness/strategy/PrepaidPricing.java">
+package com.example.fitness.strategy;
+
+import com.example.fitness.member.Member;
+import org.springframework.stereotype.Component;
+
+/** Скидка за предоплату: 10% от 6 мес., 20% от 12 мес. */
+@Component
+public class PrepaidPricing implements PricingStrategy {
+    @Override
+    public double apply(double total, int months, Member member) {
+        if (months >= 12) return total * 0.8;
+        if (months >= 6) return total * 0.9;
+        return total;
+    }
+    @Override public String getCode() { return "PREPAID"; }
+    @Override public String getName() { return "Скидка за предоплату"; }
+}
+</file>
+
+<file path="src/main/java/com/example/fitness/strategy/PriceCalculator.java">
+package com.example.fitness.strategy;
+
+import com.example.fitness.member.Member;
+import com.example.fitness.membership.Membership;
+
+/** Контекст Strategy: алгоритм можно заменить во время работы. */
+public class PriceCalculator {
+    private PricingStrategy strategy;
+
+    public PriceCalculator(PricingStrategy strategy) {
+        this.strategy = strategy;
+    }
+
+    public void setStrategy(PricingStrategy strategy) { this.strategy = strategy; }
+    public PricingStrategy getStrategy() { return strategy; }
+
+    public double calculateTotal(Membership membership, int months, Member member) {
+        double base = membership.getMonthlyPrice() * months;
+        double result = strategy.apply(base, months, member);
+        return Math.round(result * 100.0) / 100.0;
+    }
+}
+</file>
+
+<file path="src/main/java/com/example/fitness/strategy/PricingStrategy.java">
+package com.example.fitness.strategy;
+
+import com.example.fitness.member.Member;
+
+/** Strategy: взаимозаменяемый алгоритм расчёта скидки. */
+public interface PricingStrategy {
+    double apply(double total, int months, Member member);
+    String getCode();
+    String getName();
+}
+</file>
+
+<file path="src/main/java/com/example/fitness/strategy/RegularPricing.java">
+package com.example.fitness.strategy;
+
+import com.example.fitness.member.Member;
+import org.springframework.stereotype.Component;
+
+@Component
+public class RegularPricing implements PricingStrategy {
+    @Override public double apply(double total, int months, Member member) { return total; }
+    @Override public String getCode() { return "REGULAR"; }
+    @Override public String getName() { return "Обычная цена"; }
+}
+</file>
+
+<file path="src/main/java/com/example/fitness/strategy/StudentPricing.java">
+package com.example.fitness.strategy;
+
+import com.example.fitness.member.Member;
+import org.springframework.stereotype.Component;
+
+/** Скидка 20% для студентов. */
+@Component
+public class StudentPricing implements PricingStrategy {
+    @Override
+    public double apply(double total, int months, Member member) {
+        return member.isStudent() ? total * 0.8 : total;
+    }
+    @Override public String getCode() { return "STUDENT"; }
+    @Override public String getName() { return "Студенческая скидка 20%"; }
+}
+</file>
+
+<file path="src/main/java/com/example/fitness/web/Dto.java">
+package com.example.fitness.web;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+/** DTO-контракты REST API. */
+public final class Dto {
+    private Dto() {}
+    public record MemberRequest(String name, String email, int monthsInClub, boolean student) {}
+    public record MembershipRequest(String type, List<String> extras) {}
+    public record ClassRequest(String title, String trainer, LocalDateTime start, int capacity) {}
+    public record RescheduleRequest(LocalDateTime newStart) {}
+    public record BookingRequest(int memberId, int classId) {}
+    public record MembershipView(String description, double monthlyPrice) {}
+    public record PriceView(String strategy, int months, double total) {}
+    public record BookingView(int id, int memberId, int classId, String state) {}
+}
+</file>
+
+<file path="src/main/java/com/example/fitness/web/FitnessController.java">
+package com.example.fitness.web;
+
+import com.example.fitness.booking.Booking;
+import com.example.fitness.member.Member;
+import com.example.fitness.membership.Membership;
+import com.example.fitness.service.BookingService;
+import com.example.fitness.service.MemberService;
+import com.example.fitness.service.MembershipService;
+import com.example.fitness.service.PricingService;
+import com.example.fitness.service.WorkoutService;
+import com.example.fitness.workout.WorkoutClass;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.NoSuchElementException;
+
+@RestController
+@RequestMapping("/api")
+public class FitnessController {
+    private final MemberService members;
+    private final MembershipService memberships;
+    private final PricingService pricing;
+    private final WorkoutService workouts;
+    private final BookingService bookings;
+
+    public FitnessController(MemberService members, MembershipService memberships, PricingService pricing,
+                             WorkoutService workouts, BookingService bookings) {
+        this.members = members;
+        this.memberships = memberships;
+        this.pricing = pricing;
+        this.workouts = workouts;
+        this.bookings = bookings;
+    }
+
+    @PostMapping("/members")
+    public Map<String, Object> addMember(@RequestBody Dto.MemberRequest request) {
+        Member member = members.addMember(request.name(), request.email(), request.monthsInClub(), request.student());
+        return Map.of("id", member.getId(), "name", member.getName());
+    }
+
+    @GetMapping("/members")
+    public Collection<Map<String, Object>> members() {
+        return members.getMembers().stream()
+                .map(member -> Map.<String, Object>of("id", member.getId(), "name", member.getName()))
+                .toList();
+    }
+
+    @GetMapping("/members/{id}/inbox")
+    public List<String> inbox(@PathVariable int id) { return members.getMember(id).getInbox(); }
+
+    @PostMapping("/members/{id}/membership")
+    public Dto.MembershipView issue(@PathVariable int id, @RequestBody Dto.MembershipRequest request) {
+        Membership membership = memberships.issueMembership(id, request.type(), request.extras());
+        return new Dto.MembershipView(membership.getDescription(), membership.getMonthlyPrice());
+    }
+
+    @GetMapping("/members/{id}/price")
+    public Dto.PriceView price(@PathVariable int id, @RequestParam int months,
+                               @RequestParam(defaultValue = "REGULAR") String strategy) {
+        return new Dto.PriceView(strategy, months, pricing.calculatePrice(id, months, strategy));
+    }
+
+    @PostMapping("/classes")
+    public Map<String, Object> addClass(@RequestBody Dto.ClassRequest request) {
+        WorkoutClass workoutClass = workouts.addClass(request.title(), request.trainer(), request.start(), request.capacity());
+        return Map.of("id", workoutClass.getId(), "title", workoutClass.getTitle());
+    }
+
+    @PutMapping("/classes/{id}/reschedule")
+    public void reschedule(@PathVariable int id, @RequestBody Dto.RescheduleRequest request) {
+        workouts.rescheduleClass(id, request.newStart());
+    }
+
+    @DeleteMapping("/classes/{id}")
+    public void cancelClass(@PathVariable int id) { workouts.cancelClass(id); }
+
+    @PostMapping("/bookings")
+    public Dto.BookingView book(@RequestBody Dto.BookingRequest request) {
+        return view(bookings.book(request.memberId(), request.classId()));
+    }
+
+    @PostMapping("/bookings/{id}/confirm")
+    public Dto.BookingView confirm(@PathVariable int id) {
+        Booking booking = bookings.getBooking(id);
+        booking.confirm();
+        return view(booking);
+    }
+
+    @PostMapping("/bookings/{id}/cancel")
+    public Dto.BookingView cancel(@PathVariable int id) {
+        Booking booking = bookings.getBooking(id);
+        booking.cancel();
+        return view(booking);
+    }
+
+    @PostMapping("/bookings/{id}/attend")
+    public Dto.BookingView attend(@PathVariable int id) {
+        Booking booking = bookings.getBooking(id);
+        booking.attend();
+        return view(booking);
+    }
+
+    private Dto.BookingView view(Booking booking) {
+        return new Dto.BookingView(booking.getId(), booking.getMember().getId(),
+                booking.getWorkoutClass().getId(), booking.getState().getName());
+    }
+
+    @ExceptionHandler({IllegalStateException.class, IllegalArgumentException.class})
+    public ResponseEntity<Map<String, String>> badRequest(RuntimeException exception) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("error", exception.getMessage()));
+    }
+
+    @ExceptionHandler(NoSuchElementException.class)
+    public ResponseEntity<Map<String, String>> notFound(NoSuchElementException exception) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", exception.getMessage()));
+    }
+}
+</file>
+
+<file path="src/main/java/com/example/fitness/workout/WorkoutClass.java">
+package com.example.fitness.workout;
+
+import com.example.fitness.notification.Observer;
+import com.example.fitness.notification.Subject;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+/** Групповое занятие; выступает Subject в паттерне Observer. */
+public class WorkoutClass implements Subject {
+    private final int id;
+    private final String title;
+    private final String trainer;
+    private final int capacity;
+    private LocalDateTime startTime;
+    private boolean cancelled;
+    private final List<Observer> observers = new ArrayList<>();
+
+    public WorkoutClass(int id, String title, String trainer, LocalDateTime startTime, int capacity) {
+        this.id = id;
+        this.title = title;
+        this.trainer = trainer;
+        this.startTime = startTime;
+        this.capacity = capacity;
+    }
+
+    @Override
+    public void attach(Observer observer) {
+        if (!observers.contains(observer)) observers.add(observer);
+    }
+
+    @Override public void detach(Observer observer) { observers.remove(observer); }
+
+    @Override
+    public void notifyObservers(String message) {
+        for (Observer observer : new ArrayList<>(observers)) observer.update(message);
+    }
+
+    public void reschedule(LocalDateTime newStart) {
+        LocalDateTime old = startTime;
+        startTime = newStart;
+        notifyObservers("Занятие «" + title + "» перенесено с " + old + " на " + newStart);
+    }
+
+    public void cancel() {
+        cancelled = true;
+        notifyObservers("Занятие «" + title + "» (" + startTime + ") отменено");
+    }
+
+    public int getObserverCount() { return observers.size(); }
+    public int getId() { return id; }
+    public String getTitle() { return title; }
+    public String getTrainer() { return trainer; }
+    public int getCapacity() { return capacity; }
+    public LocalDateTime getStartTime() { return startTime; }
+    public boolean isCancelled() { return cancelled; }
+}
+</file>
+
+<file path="src/main/java/com/example/fitness/FitnessClubApplication.java">
+package com.example.fitness;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class FitnessClubApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(FitnessClubApplication.class, args);
+    }
+}
+</file>
+
+<file path="src/main/resources/application.properties">
+spring.application.name=fitness-club
+spring.main.banner-mode=off
+</file>
+
+<file path="src/test/java/com/example/fitness/DecoratorPatternTest.java">
+package com.example.fitness;
+
+import com.example.fitness.decorator.PersonalTrainerDecorator;
+import com.example.fitness.decorator.SaunaDecorator;
+import com.example.fitness.membership.BasicMembership;
+import com.example.fitness.membership.Membership;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class DecoratorPatternTest {
+    @Test
+    void decoratorsAddPriceAndDescription() {
+        Membership membership = new SaunaDecorator(new PersonalTrainerDecorator(new BasicMembership()));
+        assertEquals(29.0 + 40.0 + 15.0, membership.getMonthlyPrice());
+        assertTrue(membership.getDescription().contains("персональный тренер"));
+        assertTrue(membership.getDescription().contains("сауна"));
+    }
+
+    @Test
+    void baseMembershipIsUnchanged() {
+        Membership base = new BasicMembership();
+        new SaunaDecorator(base);
+        assertEquals(29.0, base.getMonthlyPrice());
+    }
+}
+</file>
+
+<file path="src/test/java/com/example/fitness/FactoryMethodPatternTest.java">
+package com.example.fitness;
+
+import com.example.fitness.factory.BasicMembershipFactory;
+import com.example.fitness.factory.MembershipFactory;
+import com.example.fitness.factory.VipMembershipFactory;
+import com.example.fitness.member.Member;
+import com.example.fitness.membership.BasicMembership;
+import com.example.fitness.membership.Membership;
+import com.example.fitness.membership.VipMembership;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class FactoryMethodPatternTest {
+    private final Member member = new Member(1, "Тест", "t@t.com", 0, false);
+
+    @Test
+    void basicFactoryCreatesBasicMembership() {
+        MembershipFactory factory = new BasicMembershipFactory();
+        Membership membership = factory.issueFor(member);
+        assertInstanceOf(BasicMembership.class, membership);
+        assertSame(membership, member.getMembership());
+    }
+
+    @Test
+    void vipFactoryCreatesVipMembership() {
+        Membership membership = new VipMembershipFactory().issueFor(member);
+        assertInstanceOf(VipMembership.class, membership);
+        assertEquals(89.0, membership.getMonthlyPrice());
+    }
+}
+</file>
+
+<file path="src/test/java/com/example/fitness/FitnessClubApplicationTests.java">
+package com.example.fitness;
+
+import com.example.fitness.demo.DemoRunner;
+import com.example.fitness.factory.BasicMembershipFactory;
+import com.example.fitness.factory.PremiumMembershipFactory;
+import com.example.fitness.factory.VipMembershipFactory;
+import com.example.fitness.repository.BookingRepository;
+import com.example.fitness.repository.MemberRepository;
+import com.example.fitness.repository.WorkoutClassRepository;
+import com.example.fitness.service.BookingService;
+import com.example.fitness.service.MemberService;
+import com.example.fitness.service.MembershipService;
+import com.example.fitness.service.PricingService;
+import com.example.fitness.service.WorkoutService;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.ApplicationContext;
+
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+
+@SpringBootTest
+class FitnessClubApplicationTests {
+    @Autowired private ApplicationContext context;
+
+    @Test
+    void contextLoadsAndResponsibilitiesAreWired() {
+        assertNotNull(context);
+        assertNotNull(context.getBean(MemberRepository.class));
+        assertNotNull(context.getBean(WorkoutClassRepository.class));
+        assertNotNull(context.getBean(BookingRepository.class));
+        assertNotNull(context.getBean(MemberService.class));
+        assertNotNull(context.getBean(MembershipService.class));
+        assertNotNull(context.getBean(PricingService.class));
+        assertNotNull(context.getBean(WorkoutService.class));
+        assertNotNull(context.getBean(BookingService.class));
+        assertNotNull(context.getBean(BasicMembershipFactory.class));
+        assertNotNull(context.getBean(PremiumMembershipFactory.class));
+        assertNotNull(context.getBean(VipMembershipFactory.class));
+        assertNotNull(context.getBean(DemoRunner.class));
+    }
+}
+</file>
+
+<file path="src/test/java/com/example/fitness/ObserverPatternTest.java">
+package com.example.fitness;
+
+import com.example.fitness.member.Member;
+import com.example.fitness.workout.WorkoutClass;
+import org.junit.jupiter.api.Test;
+
+import java.time.LocalDateTime;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class ObserverPatternTest {
+    private final LocalDateTime time = LocalDateTime.of(2026, 1, 10, 18, 0);
+
+    @Test
+    void subscribersReceiveRescheduleAndCancel() {
+        WorkoutClass yoga = new WorkoutClass(1, "Йога", "Мария", time, 10);
+        Member first = new Member(1, "A", "a@a", 0, false);
+        Member second = new Member(2, "B", "b@b", 0, false);
+        yoga.attach(first);
+        yoga.attach(second);
+        yoga.reschedule(time.plusDays(1));
+        yoga.cancel();
+        assertEquals(2, first.getInbox().size());
+        assertEquals(2, second.getInbox().size());
+        assertTrue(first.getInbox().get(0).contains("перенесено"));
+        assertTrue(first.getInbox().get(1).contains("отменено"));
+    }
+
+    @Test
+    void detachedObserverGetsNothing() {
+        WorkoutClass yoga = new WorkoutClass(1, "Йога", "Мария", time, 10);
+        Member member = new Member(1, "A", "a@a", 0, false);
+        yoga.attach(member);
+        yoga.detach(member);
+        yoga.cancel();
+        assertTrue(member.getInbox().isEmpty());
+    }
+
+    @Test
+    void doubleAttachDoesNotDuplicate() {
+        WorkoutClass yoga = new WorkoutClass(1, "Йога", "Мария", time, 10);
+        Member member = new Member(1, "A", "a@a", 0, false);
+        yoga.attach(member);
+        yoga.attach(member);
+        assertEquals(1, yoga.getObserverCount());
+    }
+}
+</file>
+
+<file path="src/test/java/com/example/fitness/ServiceLayerTest.java">
+package com.example.fitness;
+
+import com.example.fitness.config.IdGenerator;
+import com.example.fitness.factory.BasicMembershipFactory;
+import com.example.fitness.factory.PremiumMembershipFactory;
+import com.example.fitness.factory.VipMembershipFactory;
+import com.example.fitness.member.Member;
+import com.example.fitness.membership.Membership;
+import com.example.fitness.repository.BookingRepository;
+import com.example.fitness.repository.MemberRepository;
+import com.example.fitness.repository.WorkoutClassRepository;
+import com.example.fitness.service.BookingService;
+import com.example.fitness.service.MemberService;
+import com.example.fitness.service.MembershipService;
+import com.example.fitness.service.PricingService;
+import com.example.fitness.service.WorkoutService;
+import com.example.fitness.strategy.LoyaltyPricing;
+import com.example.fitness.strategy.PrepaidPricing;
+import com.example.fitness.strategy.RegularPricing;
+import com.example.fitness.strategy.StudentPricing;
+import com.example.fitness.workout.WorkoutClass;
+import org.junit.jupiter.api.Test;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+class ServiceLayerTest {
+
+    @Test
+    void membershipAndPricingUseCasesWorkThroughSeparateServices() {
+        IdGenerator ids = new IdGenerator();
+        MemberService members = new MemberService(new MemberRepository(), ids);
+        MembershipService memberships = new MembershipService(members, List.of(
+                new BasicMembershipFactory(), new PremiumMembershipFactory(), new VipMembershipFactory()));
+        PricingService pricing = new PricingService(members, List.of(
+                new RegularPricing(), new StudentPricing(), new LoyaltyPricing(), new PrepaidPricing()));
+
+        Member student = members.addMember("Анна", "anna@mail.com", 24, true);
+        Membership membership = memberships.issueMembership(student.getId(), "BASIC", List.of("TRAINER", "SAUNA"));
+
+        assertEquals(84.0, membership.getMonthlyPrice());
+        assertEquals(806.4, pricing.calculatePrice(student.getId(), 12, "STUDENT"));
+    }
+
+    @Test
+    void bookingServiceEnforcesCapacityAndFreesSeatAfterCancellation() {
+        IdGenerator ids = new IdGenerator();
+        MemberService members = new MemberService(new MemberRepository(), ids);
+        WorkoutService workouts = new WorkoutService(new WorkoutClassRepository(), ids);
+        BookingService bookings = new BookingService(members, workouts, new BookingRepository(), ids);
+
+        Member first = members.addMember("A", "a@a", 0, false);
+        Member second = members.addMember("B", "b@b", 0, false);
+        WorkoutClass yoga = workouts.addClass("Йога", "Мария", LocalDateTime.now(), 1);
+
+        var firstBooking = bookings.book(first.getId(), yoga.getId());
+        assertThrows(IllegalStateException.class, () -> bookings.book(second.getId(), yoga.getId()));
+
+        firstBooking.cancel();
+        bookings.book(second.getId(), yoga.getId());
+        assertEquals(2, bookings.getBookings().size());
+    }
+}
+</file>
+
+<file path="src/test/java/com/example/fitness/StatePatternTest.java">
+package com.example.fitness;
+
+import com.example.fitness.booking.Booking;
+import com.example.fitness.member.Member;
+import com.example.fitness.workout.WorkoutClass;
+import org.junit.jupiter.api.Test;
+
+import java.time.LocalDateTime;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class StatePatternTest {
+    private Booking newBooking() {
+        Member member = new Member(1, "A", "a@a", 0, false);
+        WorkoutClass workoutClass = new WorkoutClass(1, "Йога", "Мария", LocalDateTime.now(), 5);
+        return new Booking(1, member, workoutClass);
+    }
+
+    @Test
+    void happyPath() {
+        Booking booking = newBooking();
+        assertEquals("PENDING", booking.getState().getName());
+        booking.confirm();
+        assertEquals("CONFIRMED", booking.getState().getName());
+        booking.attend();
+        assertEquals("ATTENDED", booking.getState().getName());
+    }
+
+    @Test
+    void cannotAttendBeforeConfirm() {
+        assertThrows(IllegalStateException.class, () -> newBooking().attend());
+    }
+
+    @Test
+    void cancelledBookingIsFinal() {
+        Booking booking = newBooking();
+        booking.cancel();
+        assertEquals("CANCELLED", booking.getState().getName());
+        assertThrows(IllegalStateException.class, booking::confirm);
+        assertThrows(IllegalStateException.class, booking::attend);
+    }
+
+    @Test
+    void attendedBookingCannotBeCancelled() {
+        Booking booking = newBooking();
+        booking.confirm();
+        booking.attend();
+        assertThrows(IllegalStateException.class, booking::cancel);
+    }
+}
+</file>
+
+<file path="src/test/java/com/example/fitness/StrategyPatternTest.java">
+package com.example.fitness;
+
+import com.example.fitness.member.Member;
+import com.example.fitness.membership.PremiumMembership;
+import com.example.fitness.strategy.*;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class StrategyPatternTest {
+    private final PremiumMembership membership = new PremiumMembership();
+
+    @Test
+    void regularPricing() {
+        Member member = new Member(1, "A", "a@a", 0, false);
+        assertEquals(98.0, new PriceCalculator(new RegularPricing()).calculateTotal(membership, 2, member));
+    }
+
+    @Test
+    void studentGetsTwentyPercentOff() {
+        Member student = new Member(1, "A", "a@a", 0, true);
+        assertEquals(78.4, new PriceCalculator(new StudentPricing()).calculateTotal(membership, 2, student));
+    }
+
+    @Test
+    void strategyCanBeSwappedAtRuntime() {
+        Member member = new Member(1, "A", "a@a", 0, false);
+        PriceCalculator calculator = new PriceCalculator(new RegularPricing());
+        double regular = calculator.calculateTotal(membership, 12, member);
+        calculator.setStrategy(new PrepaidPricing());
+        assertTrue(calculator.calculateTotal(membership, 12, member) < regular);
+        assertEquals(470.4, calculator.calculateTotal(membership, 12, member));
+    }
+
+    @Test
+    void loyaltyDiscountIsCapped() {
+        Member veteran = new Member(1, "A", "a@a", 120, false);
+        assertEquals(49.0 * 0.85,
+                new PriceCalculator(new LoyaltyPricing()).calculateTotal(membership, 1, veteran), 0.01);
+    }
+}
+</file>
+
+<file path="uml/fitness-club.puml">
+@startuml fitness-club
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam shadowing false
+title Fitness Club — модульная структура
+
+package member {
+  class Member
+}
+package membership {
+  interface Membership
+  class BasicMembership
+  class PremiumMembership
+  class VipMembership
+  BasicMembership ..|> Membership
+  PremiumMembership ..|> Membership
+  VipMembership ..|> Membership
+}
+package factory {
+  abstract class MembershipFactory {
+    + issueFor(member: Member): Membership
+    # createMembership(): Membership
+  }
+  class BasicMembershipFactory
+  class PremiumMembershipFactory
+  class VipMembershipFactory
+  BasicMembershipFactory --|> MembershipFactory
+  PremiumMembershipFactory --|> MembershipFactory
+  VipMembershipFactory --|> MembershipFactory
+  MembershipFactory ..> Membership
+}
+package decorator {
+  abstract class MembershipDecorator
+  class PersonalTrainerDecorator
+  class SaunaDecorator
+  class GroupClassesDecorator
+  MembershipDecorator ..|> Membership
+  MembershipDecorator o-- Membership : wrapped
+  PersonalTrainerDecorator --|> MembershipDecorator
+  SaunaDecorator --|> MembershipDecorator
+  GroupClassesDecorator --|> MembershipDecorator
+}
+package strategy {
+  interface PricingStrategy
+  class RegularPricing
+  class StudentPricing
+  class LoyaltyPricing
+  class PrepaidPricing
+  class PriceCalculator
+  RegularPricing ..|> PricingStrategy
+  StudentPricing ..|> PricingStrategy
+  LoyaltyPricing ..|> PricingStrategy
+  PrepaidPricing ..|> PricingStrategy
+  PriceCalculator o-- PricingStrategy
+}
+package notification {
+  interface Observer
+  interface Subject
+}
+package workout {
+  class WorkoutClass
+  WorkoutClass ..|> Subject
+  WorkoutClass o-- Observer
+}
+package booking {
+  class Booking
+  Booking --> Member
+  Booking --> WorkoutClass
+}
+package state {
+  interface BookingState
+  class PendingState
+  class ConfirmedState
+  class CancelledState
+  class AttendedState
+  PendingState ..|> BookingState
+  ConfirmedState ..|> BookingState
+  CancelledState ..|> BookingState
+  AttendedState ..|> BookingState
+  Booking o-- BookingState
+}
+package repository {
+  class MemberRepository
+  class WorkoutClassRepository
+  class BookingRepository
+}
+package service {
+  class MemberService
+  class MembershipService
+  class PricingService
+  class WorkoutService
+  class BookingService
+}
+package web {
+  class FitnessController
+  class Dto
+}
+package demo {
+  class DemoRunner
+}
+
+Member ..|> Observer
+Member --> Membership
+MembershipService ..> MembershipFactory
+MembershipService ..> MembershipDecorator
+PricingService ..> PriceCalculator
+WorkoutService ..> WorkoutClassRepository
+BookingService ..> BookingRepository
+BookingService ..> MemberService
+BookingService ..> WorkoutService
+MemberService ..> MemberRepository
+FitnessController --> MemberService
+FitnessController --> MembershipService
+FitnessController --> PricingService
+FitnessController --> WorkoutService
+FitnessController --> BookingService
+DemoRunner --> service
+
+note right of MembershipFactory : Factory Method
+note right of MembershipDecorator : Decorator
+note right of PriceCalculator : Strategy
+note right of WorkoutClass : Observer / Subject
+note right of Booking : State / Context
+@enduml
+</file>
+
+<file path=".gitignore">
+target/
+.idea/
+*.iml
+out/
+</file>
+
+<file path="pom.xml">
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.5.0</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.example</groupId>
+    <artifactId>fitness-club</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <name>fitness-club</name>
+
+    <properties>
+        <java.version>17</java.version>
+    </properties>
+
+    <dependencies>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>
+</file>
+
+<file path="README.md">
+# Система управления фитнес-клубом
+
+Курсовая работа по проектированию ПО. Spring Boot 3 / Java 17 / Maven.
+
+Система управляет участниками клуба, абонементами и дополнительными услугами, расчётом скидок, групповыми занятиями и бронированием мест.
+
+## Архитектура
+
+Структура приведена к модульному стилю `lms`: доменные сущности отделены от реализаций паттернов, прикладных сценариев и хранения данных. Контроллер отвечает за HTTP-контракт, сервисы — за use case, репозитории — за хранение в памяти.
+
+```text
+com.example.fitness/
+├── booking/       Booking — контекст жизненного цикла брони
+├── config/        IdGenerator — общий генератор идентификаторов
+├── decorator/     MembershipDecorator и дополнительные услуги
+├── demo/          DemoRunner — демонстрационные сценарии
+├── factory/       MembershipFactory и конкретные фабрики
+├── member/        Member — участник клуба и Observer
+├── membership/    Membership и базовые виды абонементов
+├── notification/  Observer и Subject
+├── repository/    MemberRepository, WorkoutClassRepository, BookingRepository
+├── service/       MemberService, MembershipService, PricingService, WorkoutService, BookingService
+├── state/         состояния брони
+├── strategy/      PricingStrategy, стратегии скидок и PriceCalculator
+├── web/           FitnessController и DTO REST API
+└── workout/       WorkoutClass — занятие и Subject
+```
+
+### Разделение ответственности
+
+- `repository` хранит объекты и предоставляет операции поиска/сохранения; проверки бизнес-правил там не выполняются.
+- `service` реализует отдельные сценарии: участники, выдача абонемента, цена, занятия и бронирования. Монолитный `FitnessService` удалён.
+- `factory`, `decorator`, `strategy`, `notification` и `state` содержат реализации соответствующих паттернов, а не смешиваются с REST-контроллером.
+- `web` зависит от прикладных сервисов и сохраняет прежние URL, HTTP-методы и DTO-поля.
+
+## Реализованные паттерны (ровно 5)
+
+| № | Паттерн | Расположение | Назначение |
+|---|---|---|---|
+| 1 | **Factory Method** | `factory/` | создание BASIC, PREMIUM и VIP абонементов через конкретные фабрики |
+| 2 | **Decorator** | `decorator/` | динамическое добавление персонального тренера, сауны и групповых занятий |
+| 3 | **Strategy** | `strategy/` | взаимозаменяемые алгоритмы расчёта скидки |
+| 4 | **Observer** | `notification/`, `workout/`, `member/` | уведомление участников при переносе/отмене занятия |
+| 5 | **State** | `booking/`, `state/` | управление допустимыми переходами жизненного цикла брони |
+
+Переходы брони:
+
+```text
+PENDING --confirm--> CONFIRMED --attend--> ATTENDED
+   |                     |
+ cancel                cancel
+   v                     v
+CANCELLED             CANCELLED
+```
+
+## UML
+
+`uml/fitness-club.puml` — диаграмма классов с пакетами, сервисами и зависимостями.
+
+## Запуск
+
+```bash
+mvn spring-boot:run
+mvn test
+```
+
+При запуске Spring Boot `DemoRunner` выполняет пять демонстрационных сценариев.
+
+## REST API (порт 8080)
+
+| Метод | URL | Назначение |
+|---|---|---|
+| POST | `/api/members` | создание участника: `name`, `email`, `monthsInClub`, `student` |
+| GET | `/api/members` | список участников |
+| GET | `/api/members/{id}/inbox` | входящие уведомления участника |
+| POST | `/api/members/{id}/membership` | выдача абонемента: `type`, `extras` — Factory Method + Decorator |
+| GET | `/api/members/{id}/price?months=12&strategy=STUDENT` | расчёт стоимости — Strategy (`REGULAR`, `STUDENT`, `LOYALTY`, `PREPAID`) |
+| POST | `/api/classes` | создание занятия: `title`, `trainer`, `start`, `capacity` |
+| PUT | `/api/classes/{id}/reschedule` | перенос занятия — Observer |
+| DELETE | `/api/classes/{id}` | отмена занятия и уведомление подписчиков — Observer |
+| POST | `/api/bookings` | бронирование места |
+| POST | `/api/bookings/{id}/confirm` | подтверждение брони — State |
+| POST | `/api/bookings/{id}/cancel` | отмена брони — State |
+| POST | `/api/bookings/{id}/attend` | отметка посещения — State |
+
+## Сохранённое поведение
+
+Сохранены ставки абонементов и дополнительных услуг, алгоритмы скидок, сообщения уведомлений, правила вместимости и переходы состояний брони. REST-маршруты и формат входных/выходных DTO не менялись.
+</file>
+
+</files>
